@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Form · JS Validation</title>
+  <!-- Google Font & minimal reset -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(145deg, #f8faff 0%, #eef2f7 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      padding: 1.5rem;
+    }
+
+    .form-card {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      border-radius: 2.5rem;
+      box-shadow: 0 20px 40px -12px rgba(0, 20, 40, 0.25),
+                  0 8px 24px -8px rgba(0, 0, 0, 0.08);
+      padding: 2.5rem 2.8rem;
+      max-width: 600px;
+      width: 100%;
+      transition: box-shadow 0.2s ease;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+    }
+
+    .form-card:hover {
+      box-shadow: 0 28px 48px -16px rgba(0, 20, 40, 0.3);
+    }
+
+    h1 {
+      font-size: 2rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: #0b1e33;
+      margin-bottom: 0.3rem;
+    }
+
+    .subhead {
+      font-size: 0.95rem;
+      color: #4a5b6e;
+      margin-bottom: 2rem;
+      border-left: 4px solid #3b82f6;
+      padding-left: 1rem;
+      background: rgba(59, 130, 246, 0.04);
+      border-radius: 0 8px 8px 0;
+    }
+
+    .form-group {
+      margin-bottom: 1.6rem;
+    }
+
+    label {
+      display: block;
+      font-weight: 500;
+      font-size: 0.9rem;
+      color: #1e2b3c;
+      margin-bottom: 0.4rem;
+      letter-spacing: 0.01em;
+    }
+
+    .label-required {
+      color: #b91c1c;
+      margin-left: 0.15rem;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 0.85rem 1.2rem;
+      font-size: 1rem;
+      font-family: inherit;
+      background: white;
+      border: 1.5px solid #dce3ed;
+      border-radius: 1.2rem;
+      transition: 0.2s ease;
+      color: #0b1e33;
+      outline: none;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.01);
+    }
+
+    input:focus, textarea:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+      background: white;
+    }
+
+    textarea {
+      min-height: 130px;
+      resize: vertical;
+    }
+
+    /* validation states */
+    .input-error {
+      border-color: #dc2626 !important;
+      background-color: #fff8f8;
+      box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.08);
+    }
+
+    .input-error:focus {
+      border-color: #b91c1c;
+      box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.15);
+    }
+
+    .input-valid {
+      border-color: #16a34a !important;
+      background-color: #fafffe;
+      box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.08);
+    }
+
+    .error-message {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #b91c1c;
+      margin-top: 0.4rem;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      min-height: 1.4rem;
+      padding-left: 0.3rem;
+    }
+
+    .error-message.visible {
+      opacity: 1;
+    }
+
+    .error-message::before {
+      content: "⚠️";
+      font-size: 0.9rem;
+    }
+
+    .btn-submit {
+      background: #0b1e33;
+      color: white;
+      border: none;
+      padding: 0.9rem 2.2rem;
+      font-size: 1.05rem;
+      font-weight: 600;
+      border-radius: 3rem;
+      width: 100%;
+      cursor: pointer;
+      transition: 0.2s ease;
+      letter-spacing: 0.3px;
+      box-shadow: 0 6px 14px rgba(11, 30, 51, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      margin-top: 0.4rem;
+    }
+
+    .btn-submit:hover {
+      background: #1a3350;
+      transform: scale(1.01);
+      box-shadow: 0 10px 20px -6px rgba(11, 30, 51, 0.35);
+    }
+
+    .btn-submit:active {
+      transform: scale(0.98);
+    }
+
+    .success-banner {
+      background: #dcfce7;
+      border-radius: 1.2rem;
+      padding: 1rem 1.4rem;
+      color: #166534;
+      font-weight: 500;
+      margin-top: 1.6rem;
+      border: 1px solid #86efac;
+      display: none;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.95rem;
+    }
+
+    .success-banner.show {
+      display: flex;
+    }
+
+    .success-banner::before {
+      content: "✅";
+      font-size: 1.4rem;
+    }
+
+    .field-hint {
+      font-size: 0.75rem;
+      color: #64748b;
+      margin-top: 0.2rem;
+      padding-left: 0.3rem;
+    }
+
+    hr {
+      border: none;
+      border-top: 1px solid #e2e8f0;
+      margin: 1.4rem 0 0.6rem;
+    }
+
+    /* responsive */
+    @media (max-width: 480px) {
+      .form-card { padding: 1.8rem; }
+      h1 { font-size: 1.6rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="form-card">
+    <h1>📬 Get in touch</h1>
+    <div class="subhead">We’d love to hear from you — fill in the form below</div>
+
+    <form id="contactForm" novalidate>
+      <!-- Full Name -->
+      <div class="form-group">
+        <label for="fullName">Full name <span class="label-required">*</span></label>
+        <input type="text" id="fullName" placeholder="e.g. Ana Martínez" required autocomplete="name">
+        <div id="fullNameError" class="error-message"></div>
+      </div>
+
+      <!-- Email -->
+      <div class="form-group">
+        <label for="email">Email address <span class="label-required">*</span></label>
+        <input type="email" id="email" placeholder="you@example.com" required autocomplete="email">
+        <div id="emailError" class="error-message"></div>
+      </div>
+
+      <!-- Phone (optional, with format validation) -->
+      <div class="form-group">
+        <label for="phone">Phone number <span style="color:#6b7a8d; font-weight:400;">(optional)</span></label>
+        <input type="tel" id="phone" placeholder="e.g. +1 234 567 890" autocomplete="tel">
+        <div id="phoneError" class="error-message"></div>
+        <div class="field-hint">Only digits, spaces, +, - and parentheses allowed.</div>
+      </div>
+
+      <!-- Subject -->
+      <div class="form-group">
+        <label for="subject">Subject <span class="label-required">*</span></label>
+        <input type="text" id="subject" placeholder="Brief topic" required>
+        <div id="subjectError" class="error-message"></div>
+      </div>
+
+      <!-- Message -->
+      <div class="form-group">
+        <label for="message">Message <span class="label-required">*</span></label>
+        <textarea id="message" placeholder="Tell us what's on your mind..." required></textarea>
+        <div id="messageError" class="error-message"></div>
+        <div class="field-hint">Minimum 10 characters</div>
+      </div>
+
+      <button type="submit" class="btn-submit">Send message</button>
+    </form>
+
+    <!-- success feedback (hidden by default) -->
+    <div id="successBanner" class="success-banner">
+      Your message was sent successfully!
+    </div>
+
+    <hr>
+    <p style="font-size:0.8rem; color:#6b7a8d; text-align:center; margin-top:0.4rem;">
+      All fields marked with <span class="label-required">*</span> are required.
+    </p>
+  </div>
+
+  <script>
+    (function() {
+      "use strict";
+
+      // DOM refs
+      const form = document.getElementById('contactForm');
+      const fullName = document.getElementById('fullName');
+      const email = document.getElementById('email');
+      const phone = document.getElementById('phone');
+      const subject = document.getElementById('subject');
+      const message = document.getElementById('message');
+
+      const fullNameError = document.getElementById('fullNameError');
+      const emailError = document.getElementById('emailError');
+      const phoneError = document.getElementById('phoneError');
+      const subjectError = document.getElementById('subjectError');
+      const messageError = document.getElementById('messageError');
+
+      const successBanner = document.getElementById('successBanner');
+
+      // ---------- helper functions ----------
+      function setError(element, errorElement, message) {
+        if (message) {
+          errorElement.textContent = message;
+          errorElement.classList.add('visible');
+          element.classList.remove('input-valid');
+          element.classList.add('input-error');
+        } else {
+          errorElement.textContent = '';
+          errorElement.classList.remove('visible');
+          element.classList.remove('input-error');
+          // add valid class only if field is not empty (optional visual)
+          if (element.value.trim() !== '') {
+            element.classList.add('input-valid');
+          } else {
+            element.classList.remove('input-valid');
+          }
+        }
+      }
+
+      // ----- individual validators (return error string or null) -----
+
+      function validateFullName(value) {
+        const trimmed = value.trim();
+        if (trimmed === '') return 'Full name is required.';
+        if (trimmed.length < 2) return 'Name must be at least 2 characters.';
+        // only letters, spaces, hyphens, apostrophes, dots
+        const nameRegex = /^[A-Za-zÀ-ÖØ-öø-ÿ'\-\.\s]+$/;
+        if (!nameRegex.test(trimmed)) return 'Name contains invalid characters.';
+        return null;
+      }
+
+      function validateEmail(value) {
+        const trimmed = value.trim();
+        if (trimmed === '') return 'Email address is required.';
+        // RFC 5322 inspired, but simple and robust
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(trimmed)) return 'Enter a valid email (e.g., name@domain.com).';
+        return null;
+      }
+
+      function validatePhone(value) {
+        const trimmed = value.trim();
+        if (trimmed === '') return null; // optional – no error
+        // allow: digits, spaces, +, -, parentheses, dots, and extensions (x)
+        const phoneRegex = /^[\+\d\s\-\(\)\.]+$/;
+        if (!phoneRegex.test(trimmed)) return 'Phone contains invalid characters.';
+        // at least 5 digits (loose check)
+        const digitCount = (trimmed.match(/\d/g) || []).length;
+        if (digitCount < 5) return 'Phone must contain at least 5 digits.';
+        return null;
+      }
+
+      function validateSubject(value) {
+        const trimmed = value.trim();
+        if (trimmed === '') return 'Subject is required.';
+        if (trimmed.length < 3) return 'Subject must be at least 3 characters.';
+        return null;
+      }
+
+      function validateMessage(value) {
+        const trimmed = value.trim();
+        if (trimmed === '') return 'Message is required.';
+        if (trimmed.length < 10) return 'Message must be at least 10 characters.';
+        return null;
+      }
+
+      // ----- real-time validation on blur (and input for feedback) -----
+      function validateField(input, validator, errorElement) {
+        const error = validator(input.value);
+        setError(input, errorElement, error);
+        return error === null; // true if valid
+      }
+
+      // attach blur & input events
+      function attachValidation(input, validator, errorElement) {
+        // on blur: validate & show error
+        input.addEventListener('blur', function() {
+          validateField(input, validator, errorElement);
+        });
+        // on input: clear error if valid, but keep real-time feedback
+        input.addEventListener('input', function() {
+          const error = validator(input.value);
+          if (error === null) {
+            // valid so far: remove error, add valid class if not empty
+            setError(input, errorElement, null);
+            if (input.value.trim() !== '') {
+              input.classList.add('input-valid');
+            } else {
+              input.classList.remove('input-valid');
+            }
+          } else {
+            // still invalid: but we don't want to show error while typing aggressively
+            // we remove error message but keep red border? we'll show error only on blur.
+            // However, to be friendly we remove error but keep border subtle?
+            // we'll remove error message but keep border neutral? 
+            // we want to avoid aggressive error while typing, but we also want to show that it's invalid.
+            // We'll remove the error message, but keep the red border only if it was previously set? 
+            // Better: we remove both error and border, but add a neutral style.
+            // We'll just clear error message and remove error class, but we don't add valid class.
+            errorElement.textContent = '';
+            errorElement.classList.remove('visible');
+            input.classList.remove('input-error');
+            // if field is empty, remove valid class
+            if (input.value.trim() === '') {
+              input.classList.remove('input-valid');
+            } else {
+              // still invalid but we don't mark as valid
+              input.classList.remove('input-valid');
+            }
+          }
+        });
+      }
+
+      // attach all
+      attachValidation(fullName, validateFullName, fullNameError);
+      attachValidation(email, validateEmail, emailError);
+      attachValidation(phone, validatePhone, phoneError);
+      attachValidation(subject, validateSubject, subjectError);
+      attachValidation(message, validateMessage, messageError);
+
+      // ----- form submit: full validation and prevent submit if invalid -----
+      form.addEventListener('submit', function(e) {
+        e.preventDefault(); // always prevent default, we handle success
+
+        // validate all fields (including optional phone)
+        const isNameValid = validateField(fullName, validateFullName, fullNameError);
+        const isEmailValid = validateField(email, validateEmail, emailError);
+        const isPhoneValid = validateField(phone, validatePhone, phoneError);
+        const isSubjectValid = validateField(subject, validateSubject, subjectError);
+        const isMessageValid = validateField(message, validateMessage, messageError);
+
+        // also check that required fields are not empty (already covered by validators)
+        const allValid = isNameValid && isEmailValid && isSubjectValid && isMessageValid && isPhoneValid;
+
+        if (allValid) {
+          // simulate success
+          successBanner.classList.add('show');
+          // optional: reset form? we keep data for demo, but you could reset.
+          // we reset after a small delay to show success.
+          setTimeout(() => {
+            // reset form fields but keep success banner visible
+            form.reset();
+            // remove validation styles
+            [fullName, email, phone, subject, message].forEach(el => {
+              el.classList.remove('input-valid', 'input-error');
+            });
+            // clear all error messages
+            [fullNameError, emailError, phoneError, subjectError, messageError].forEach(el => {
+              el.textContent = '';
+              el.classList.remove('visible');
+            });
+            // hide success after 6 seconds
+            setTimeout(() => {
+              successBanner.classList.remove('show');
+            }, 5000);
+          }, 500);
+        } else {
+          // scroll to first invalid field
+          const firstError = form.querySelector('.input-error');
+          if (firstError) {
+            firstError.focus({ preventScroll: true });
+            // subtle scroll
+            firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+          // ensure success banner is hidden
+          successBanner.classList.remove('show');
+        }
+      });
+
+      // optional: clear success banner when user starts typing again
+      form.addEventListener('input', function() {
+        if (successBanner.classList.contains('show')) {
+          successBanner.classList.remove('show');
+        }
+      });
+
+      // initial: set valid state for fields that have default? (none)
+    })();
+  </script>
+</body>
+</html>
